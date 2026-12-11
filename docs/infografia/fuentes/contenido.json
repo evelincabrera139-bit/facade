@@ -1,0 +1,200 @@
+{
+ "patrones": {
+  "infografia_patron": {
+   "titulo": "Facade",
+   "es": "Fachada",
+   "definicion": "**Proporciona una interfaz unificada y simple para un conjunto de interfaces de un subsistema.** La fachada coordina a los subsistemas en el orden correcto sin reemplazarlos: siguen existiendo y pueden usarse directamente.",
+   "problema": "Para empezar la noche de cine en el salón de The Bear hay que hacer 12 llamadas a 4 equipos (luces, proyector y pantalla, receptor de audio y reproductor) en un orden estricto: encender antes de configurar y reproducir al final. Si cada anfitrión lo hiciera por su cuenta, repetiría la secuencia y se equivocaría en el orden.",
+   "solucion": "`CineEnCasaFachada` ofrece **una operación**: `iniciarPelicula(pelicula)`. Por dentro **coordina** las 12 llamadas en orden, elige 5.1 o estéreo según la película y, si un equipo falla, deja la sala en estado seguro. `terminarPelicula()` hace lo inverso. El cliente solo conoce la fachada; **cada subsistema conserva su responsabilidad**.",
+   "roles": [
+    [
+     "Fachada",
+     "`CineEnCasaFachada`",
+     "Coordina orden, valores y fallos."
+    ],
+    [
+     "Subsistema",
+     "`ControlLuces`",
+     "Nivel de luz (0–100 %)."
+    ],
+    [
+     "Subsistema",
+     "`SistemaVideo`",
+     "Proyector y pantalla."
+    ],
+    [
+     "Subsistema",
+     "`SistemaAudio`",
+     "Receptor: 5.1 o estéreo, volumen."
+    ],
+    [
+     "Subsistema",
+     "`ReproductorMedios`",
+     "Cargar y reproducir."
+    ],
+    [
+     "Cliente",
+     "`AnfitrionNocheDeCine`",
+     "1 sola llamada por operación."
+    ]
+   ],
+   "ventajas": [
+    "El cliente usa una operación simple: 1 llamada en lugar de 12.",
+    "El orden correcto se escribe una sola vez, en la fachada.",
+    "Bajo acoplamiento: el cliente no conoce los subsistemas.",
+    "Los subsistemas siguen disponibles para usos avanzados."
+   ],
+   "desventajas": [
+    "No elimina la complejidad interna: las 12 llamadas siguen ocurriendo.",
+    "Si concentra demasiadas responsabilidades, se vuelve un objeto dios.",
+    "Ofrece solo los casos comunes; lo especial requiere usar el subsistema.",
+    "Hay que actualizarla cuando cambian los subsistemas."
+   ],
+   "cuando": "Cuando el caso común exige muchas llamadas, en orden, a varios subsistemas y el cliente no necesita conocerlos; también para separar un sistema en capas con una entrada simple por capa.",
+   "cu": "CU-15 Organizar la noche de cine",
+   "codigo": "public ResultadoOperacion iniciarPelicula(Pelicula pelicula) {   // Fachada\n    luces.atenuar(10);                                           // 1. luces\n    video.encenderProyector(); video.bajarPantalla(); …           // 2. video\n    audio.encender(); audio.activarEnvolvente(\"5.1\"); …           // 3. audio\n    reproductor.cargar(pelicula);                                // 4. reproductor\n    reproductor.reproducir();                                    //    al final\n}\n\n// Cliente: una sola operación\nanfitrion.empezarFuncion(pelicula);   // → cine.iniciarPelicula(pelicula)",
+   "analogia": "Como el botón de la máquina de espresso: el barista presiona uno y la máquina coordina molino, bomba, caldera y presión en el orden correcto. Las piezas siguen ahí, y el técnico puede ajustarlas por separado.",
+   "foto_principal": "fachada-espresso.jpg",
+   "galeria": [
+    [
+     "fachada-salon.jpg",
+     "El salón de The Bear: los jueves, sala de cine"
+    ],
+    [
+     "logo-the-bear.jpg",
+     "The Bear Coffee Shop: noche de cine en casa"
+    ],
+    [
+     "fachada-cafe-servido.jpg",
+     "Luces bajas, café servido y la película empieza"
+    ]
+   ],
+   "objetivo": "Que el anfitrión empiece y termine la noche de cine con una sola operación, sin conocer luces, video, audio ni reproductor.",
+   "problema_lista": [
+    "12 llamadas a 4 equipos para empezar.",
+    "Orden estricto entre y dentro de los equipos.",
+    "La secuencia se repetiría en cada cliente."
+   ],
+   "solucion_lista": [
+    "Una operación: iniciarPelicula(pelicula).",
+    "La fachada coordina el orden y los fallos.",
+    "Cada subsistema conserva sus reglas."
+   ],
+   "funcionamiento": [
+    [
+     "Llamar",
+     "El anfitrión invoca cine.iniciarPelicula(pelicula): 1 llamada."
+    ],
+    [
+     "Luces",
+     "La fachada atenúa las luces al 10 %."
+    ],
+    [
+     "Video y audio",
+     "Enciende y configura el proyector y el receptor (5.1 o estéreo)."
+    ],
+    [
+     "Reproducir",
+     "Al final, con imagen y sonido listos, carga y reproduce."
+    ],
+    [
+     "Informar",
+     "Devuelve el resultado con los 12 pasos; ante un fallo, restaura la sala."
+    ]
+   ],
+   "tabla_titulo": "Lo que hace el cliente y lo que coordina la fachada",
+   "tabla_columnas": [
+    "Operación del cliente",
+    "Llamadas",
+    "Subsistemas en orden"
+   ],
+   "copias": [
+    [
+     "cine.iniciarPelicula(\"El último espresso\")",
+     "12",
+     "Luces → Video (4) → Audio (4) → Reproductor (3)"
+    ],
+    [
+     "cine.terminarPelicula()",
+     "6",
+     "Reproductor (2) → Audio → Video (2) → Luces"
+    ],
+    [
+     "iniciarPelicula(corto estéreo)",
+     "12",
+     "Igual, pero el paso 8 es \"sonido estéreo\""
+    ],
+    [
+     "iniciarPelicula con lámpara fundida",
+     "3",
+     "Luces → Video FALLA → Luces al 100 % (sala segura)"
+    ],
+    [
+     "iniciarPelicula con película en curso",
+     "0",
+     "Rechazada sin tocar los equipos"
+    ]
+   ],
+   "cuando_lista": [
+    "Un caso común que exige muchas llamadas, en orden, a varios subsistemas.",
+    "Separar capas: cada capa ofrece una entrada simple a la de arriba.",
+    "Reducir el acoplamiento entre el cliente y muchas clases internas."
+   ],
+   "consola_titulo": "RESULTADO (CONSOLA) · 1 llamada, 12 pasos en orden",
+   "consola": [
+    "Cliente → cine.iniciarPelicula(\"El último espresso\")   [1 sola llamada]",
+    "   1. [Luces] atenuar al 10 %",
+    "   2. [Video] encender proyector   …   5. [Video] modo de imagen \"cine\"",
+    "   6. [Audio] encender receptor    …   9. [Audio] volumen 18",
+    "  10. [Reproductor] encender       …  12. [Reproductor] reproducir",
+    "Resultado: ▶ \"El último espresso\" en reproducción · 12 pasos en 4 subsistemas",
+    "Sin fachada, el anfitrión haría 12 llamadas a 4 subsistemas en el orden correcto; con la fachada, 1."
+   ],
+   "aplicaciones": [
+    [
+     "Cine en casa",
+     "un botón \"ver película\" que prepara todos los equipos."
+    ],
+    [
+     "Java",
+     "SLF4J: una fachada simple sobre Logback o Log4j."
+    ],
+    [
+     "Comercio",
+     "procesarPedido() coordina inventario, pago y envío."
+    ],
+    [
+     "Arquitectura en capas",
+     "servicios de aplicación como entrada a cada capa."
+    ]
+   ],
+   "resumen": "Una puerta simple delante de varios subsistemas: la fachada coordina el orden, pero no hace el trabajo de nadie ni elimina la complejidad."
+  }
+ },
+ "creditos": {
+  "fachada-espresso.jpg": {
+   "descripcion": "Máquina de espresso sirviendo en una taza blanca",
+   "autor": "Imagen aportada por el equipo",
+   "licencia": "uso académico",
+   "fuente": ""
+  },
+  "fachada-salon.jpg": {
+   "descripcion": "Salón de cafetería con grullas de papel en el techo",
+   "autor": "Imagen aportada por el equipo",
+   "licencia": "uso académico",
+   "fuente": ""
+  },
+  "logo-the-bear.jpg": {
+   "descripcion": "Logo de The Bear Coffee Shop",
+   "autor": "Imagen aportada por el equipo",
+   "licencia": "uso académico",
+   "fuente": ""
+  },
+  "fachada-cafe-servido.jpg": {
+   "descripcion": "Café servido desde una jarra junto a un costal de granos",
+   "autor": "Imagen aportada por el equipo",
+   "licencia": "uso académico",
+   "fuente": ""
+  }
+ }
+}

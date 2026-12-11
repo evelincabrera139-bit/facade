@@ -1,0 +1,88 @@
+@startuml diagrama-clases
+' =====================================================================
+' Diagrama de CLASES · Patrón Facade · CU-15 Organizar la noche de cine
+' Cafetería The Bear
+' Exportación (solo SVG): docs/uml/diagrama-clases.svg
+' =====================================================================
+title Facade · Cine en casa del salón (roles del patrón)
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+class AnfitrionNocheDeCine <<Cliente>> {
+  - cine : CineEnCasaFachada {final}
+  + empezarFuncion(pelicula) : ResultadoOperacion
+  + cerrarFuncion() : ResultadoOperacion
+}
+class CineEnCasaFachada <<Fachada>> {
+  - luces : ControlLuces
+  - video : SistemaVideo
+  - audio : SistemaAudio
+  - reproductor : ReproductorMedios
+  + iniciarPelicula(pelicula : Pelicula) : ResultadoOperacion
+  + terminarPelicula() : ResultadoOperacion
+  + describirSala() : String
+  + {static} instalarEnSalon(registro) : CineEnCasaFachada
+  - restaurarSala()
+}
+class ResultadoOperacion <<record>> {
+  exitosa : boolean
+  mensaje : String
+  pasos : List<String>
+}
+class Pelicula <<record>> {
+  titulo : String
+  duracionMinutos : int
+  sonidoEnvolvente : boolean
+}
+
+package "subsistemas" {
+  class ControlLuces <<Subsistema>> {
+    + atenuar(porcentaje)
+    + encenderTodas()
+  }
+  class SistemaVideo <<Subsistema>> {
+    + encenderProyector()
+    + bajarPantalla()
+    + seleccionarEntrada(entrada)
+    + ajustarModo(modo)
+    + subirPantalla()
+    + apagarProyector()
+  }
+  class SistemaAudio <<Subsistema>> {
+    + encender()
+    + seleccionarEntrada(entrada)
+    + activarEnvolvente(canales)
+    + usarEstereo()
+    + ajustarVolumen(nivel)
+    + apagar()
+  }
+  class ReproductorMedios <<Subsistema>> {
+    + encender()
+    + cargar(pelicula)
+    + reproducir()
+    + detener()
+    + apagar()
+  }
+  class RegistroOperaciones
+  class FalloSubsistemaException
+}
+
+AnfitrionNocheDeCine --> CineEnCasaFachada : 1 sola operación
+CineEnCasaFachada --> ControlLuces : 1.
+CineEnCasaFachada --> SistemaVideo : 2.
+CineEnCasaFachada --> SistemaAudio : 3.
+CineEnCasaFachada --> ReproductorMedios : 4.
+CineEnCasaFachada ..> ResultadoOperacion : devuelve
+CineEnCasaFachada ..> Pelicula
+SistemaVideo ..> FalloSubsistemaException : lanza
+ControlLuces --> RegistroOperaciones
+SistemaVideo --> RegistroOperaciones
+SistemaAudio --> RegistroOperaciones
+ReproductorMedios --> RegistroOperaciones
+
+note right of AnfitrionNocheDeCine
+  El cliente NO conoce los subsistemas.
+  Los subsistemas NO conocen la fachada
+  ni se conocen entre sí.
+end note
+@enduml

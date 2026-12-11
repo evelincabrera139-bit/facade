@@ -1,0 +1,30 @@
+@startuml diagrama-secuencia
+' =====================================================================
+' Diagrama de SECUENCIA · CU-15 Organizar la noche de cine
+' Patrón Facade · Cafetería The Bear
+' Exportación (solo SVG): docs/uml/diagrama-secuencia.svg
+' =====================================================================
+title Secuencia · CU-15 Organizar la noche de cine (iniciarPelicula)
+skinparam shadowing false
+
+actor Anfitrion as A
+participant ":AnfitrionNocheDeCine" as C <<Cliente>>
+participant ":CineEnCasaFachada" as F <<Fachada>>
+participant ":ControlLuces" as L
+participant ":SistemaVideo" as V
+participant ":SistemaAudio" as S
+participant ":ReproductorMedios" as R
+
+A -> C : empezarFuncion("El último espresso")
+C -> F : iniciarPelicula(pelicula)   ' 1 sola llamada
+F -> L : 1. atenuar(10)
+F -> V : 2. encenderProyector()
+F -> V : 3–5. bajarPantalla(), seleccionarEntrada("HDMI 1"), ajustarModo("cine")
+F -> S : 6. encender()
+F -> S : 7–8. seleccionarEntrada("HDMI 1"), activarEnvolvente("5.1")
+F -> S : 9. ajustarVolumen(18)
+F -> R : 10–11. encender(), cargar(pelicula)
+F -> R : 12. reproducir()   ' al final
+F --> C : ResultadoOperacion(▶ en reproducción, 12 pasos)
+C --> A : la película empieza
+@enduml

@@ -1,0 +1,39 @@
+// Exportación con Graphviz del diagrama de clases (equivalente a uml-fuentes/diagrama-clases.puml).
+// Renderizar con:  dot -Tsvg diagrama-clases.dot -o ../../docs/uml/diagrama-clases.svg   (o ./scripts/generar-diagramas.sh)
+digraph "diagrama-clases" {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=12, labelloc=t, label=<<b>Facade · Cine en casa del salón (roles del patrón)</b>>, bgcolor="white", pad=0.3, nodesep=0.35, ranksep=0.8];
+  node  [shape=plain, fontname="Helvetica", fontsize=10];
+  edge  [fontname="Helvetica", fontsize=9, color="#4a3426"];
+
+  Cli [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#f3eaf7"><tr><td bgcolor="#6b4226"><font color="white"><font point-size="8">«Cliente»</font><br/><b>AnfitrionNocheDeCine</b></font></td></tr><tr><td align="left" balign="left">- cine : CineEnCasaFachada {final}</td></tr><tr><td align="left" balign="left">+ empezarFuncion(pelicula) : ResultadoOperacion<br/>+ cerrarFuncion() : ResultadoOperacion</td></tr></table>>];
+  Nota [shape=note, style=filled, fillcolor="#fffbe6", color="#9a7b62", fontsize=9, label="El cliente NO conoce los subsistemas:\n1 llamada en lugar de 12.\nLos subsistemas NO conocen la fachada\nni se conocen entre sí."];
+  Fac [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#f7e9e6"><tr><td bgcolor="#a3402a"><font color="white"><font point-size="8">«Fachada»</font><br/><b>CineEnCasaFachada</b></font></td></tr><tr><td align="left" balign="left">- luces : ControlLuces<br/>- video : SistemaVideo<br/>- audio : SistemaAudio<br/>- reproductor : ReproductorMedios</td></tr><tr><td align="left" balign="left">+ iniciarPelicula(pelicula : Pelicula) : ResultadoOperacion<br/>+ terminarPelicula() : ResultadoOperacion<br/>+ describirSala() : String<br/>+ <u>instalarEnSalon(registro)</u> : CineEnCasaFachada<br/>- restaurarSala()  <i>ante un fallo</i></td></tr></table>>];
+  Res [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#ffffff"><tr><td bgcolor="#9a7b62"><font color="white"><font point-size="8">«record»</font><br/><b>ResultadoOperacion</b></font></td></tr><tr><td align="left" balign="left">exitosa : boolean<br/>mensaje : String<br/>pasos : List&lt;String&gt;</td></tr></table>>];
+  Pel [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#ffffff"><tr><td bgcolor="#9a7b62"><font color="white"><font point-size="8">«record»</font><br/><b>Pelicula</b></font></td></tr><tr><td align="left" balign="left">titulo : String<br/>duracionMinutos : int<br/>sonidoEnvolvente : boolean</td></tr></table>>];
+
+  subgraph cluster_sub {
+    label=<<b>subsistemas</b> · cada uno con una responsabilidad concreta>; fontsize=10; style="rounded,dashed"; color="#2e5e8a"; fontcolor="#2e5e8a";
+    Luz [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#fdf3d8"><tr><td bgcolor="#8a6d1f"><font color="white"><font point-size="8">«Subsistema» · luces</font><br/><b>ControlLuces</b></font></td></tr><tr><td align="left" balign="left">+ atenuar(porcentaje)<br/>+ encenderTodas()<br/><i>valida 0–100 %</i></td></tr></table>>];
+    Vid [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#eaf0f7"><tr><td bgcolor="#2e5e8a"><font color="white"><font point-size="8">«Subsistema» · video</font><br/><b>SistemaVideo</b></font></td></tr><tr><td align="left" balign="left">+ encenderProyector()<br/>+ bajarPantalla() · subirPantalla()<br/>+ seleccionarEntrada(entrada)<br/>+ ajustarModo(modo)<br/>+ apagarProyector()<br/><i>encender antes de configurar</i></td></tr></table>>];
+    Aud [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#eef4ea"><tr><td bgcolor="#3d6b35"><font color="white"><font point-size="8">«Subsistema» · audio</font><br/><b>SistemaAudio</b></font></td></tr><tr><td align="left" balign="left">+ encender() · apagar()<br/>+ seleccionarEntrada(entrada)<br/>+ activarEnvolvente(canales)<br/>+ usarEstereo()<br/>+ ajustarVolumen(nivel)<br/><i>valida volumen 0–40</i></td></tr></table>>];
+    Rep [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#f3eaf7"><tr><td bgcolor="#6b4a8a"><font color="white"><font point-size="8">«Subsistema» · reproductor</font><br/><b>ReproductorMedios</b></font></td></tr><tr><td align="left" balign="left">+ encender() · apagar()<br/>+ cargar(pelicula)<br/>+ reproducir() · detener()<br/><i>exige película cargada</i></td></tr></table>>];
+    Reg [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#ffffff"><tr><td bgcolor="#9a7b62"><font color="white"><b>RegistroOperaciones</b></font></td></tr><tr><td align="left" balign="left">+ anotar(subsistema, accion)<br/><i>bitácora del orden</i></td></tr></table>>];
+    Fal [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#ffffff"><tr><td bgcolor="#9a7b62"><font color="white"><b>FalloSubsistemaException</b></font></td></tr></table>>];
+  }
+
+  Cli -> Fac [arrowhead=vee, penwidth=2.2, color="#a3402a", fontcolor="#a3402a", label=<<b>1 sola operación</b>>];
+  Fac -> Luz [arrowhead=vee, label="1."];
+  Fac -> Vid [arrowhead=vee, label="2."];
+  Fac -> Aud [arrowhead=vee, label="3."];
+  Fac -> Rep [arrowhead=vee, label="4."];
+  Fac -> Res [style=dashed, arrowhead=vee, label="devuelve"];
+  Fac -> Pel [style=dashed, arrowhead=vee];
+  Vid -> Fal [style=dashed, arrowhead=vee, label="lanza"];
+  Luz -> Reg [arrowhead=vee, color="#9a7b62"];
+  Vid -> Reg [arrowhead=vee, color="#9a7b62"];
+  Aud -> Reg [arrowhead=vee, color="#9a7b62"];
+  Rep -> Reg [arrowhead=vee, color="#9a7b62"];
+  Cli -> Nota [style=dotted, arrowhead=none, constraint=false];
+  { rank=same; Cli; Nota; }
+  { rank=same; Fac; Res; Pel; }
+}
